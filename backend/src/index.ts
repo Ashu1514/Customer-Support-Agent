@@ -9,6 +9,7 @@ import itemsRouter from './routes/items';
 import ordersRouter from './routes/orders';
 import paymentsRouter from './routes/payments';
 import ticketsRouter from './routes/tickets';
+import agentRouter from './routes/agent';
 
 const app = express();
 
@@ -185,6 +186,7 @@ app.use('/api/items',    itemsRouter);
 app.use('/api/orders',   ordersRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/tickets',  ticketsRouter);
+app.use('/api/agent',    agentRouter);
 
 // ── Global error handler ──────────────────────────────────────────────────────
 
