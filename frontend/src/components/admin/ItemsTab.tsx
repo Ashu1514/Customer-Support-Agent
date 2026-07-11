@@ -122,9 +122,9 @@ export default function ItemsTab() {
             <form onSubmit={handleSubmit} className="space-y-3">
               {([
                 { label: 'Name', key: 'name', type: 'text', required: true },
-                { label: 'Category', key: 'category', type: 'text' },
+                { label: 'Category', key: 'category', type: 'text', required: false },
                 { label: 'Price (₹)', key: 'price', type: 'number', required: true },
-                { label: 'Stock', key: 'stock', type: 'number' },
+                { label: 'Stock', key: 'stock', type: 'number', required: false },
               ] as const).map(({ label, key, type, required }) => (
                 <div key={key}>
                   <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
