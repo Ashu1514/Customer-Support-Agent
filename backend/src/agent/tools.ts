@@ -1,4 +1,4 @@
-import { tool } from '@langchain/core/tools';
+import { Tool, tool } from '@langchain/core/tools';
 import { z } from 'zod';
 import { getAllUsers, getUserById, createUser, updateUser, deleteUser } from '../controllers/users.controller';
 import { getAllItems, getItemById, createItem, updateItem, deleteItem } from '../controllers/items.controller';
