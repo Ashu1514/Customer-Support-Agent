@@ -33,8 +33,13 @@ const router = Router();
  *               model:
  *                 type: string
  *                 description: The OpenAI model to use
- *                 enum: [gpt-4o, gpt-4o-mini, gpt-4-turbo, o1-mini]
+ *                 enum: [gpt-3.5-turbo, gpt-4o-mini, gpt-4o, gpt-4-turbo, gpt-4.1-mini, gpt-4.1, gpt-5]
  *                 example: gpt-4o
+ *               mode:
+ *                 type: string
+ *                 description: System prompt mode controlling agent strictness
+ *                 enum: [strict, basic, minimal]
+ *                 example: strict
  *               history:
  *                 type: array
  *                 description: Prior conversation turns for multi-turn context
@@ -60,13 +65,16 @@ const router = Router();
  *                 model:
  *                   type: string
  *                   description: The model that was used
+ *                 mode:
+ *                   type: string
+ *                   description: The prompt mode that was used
  *       400:
  *         description: Missing required fields
  *       500:
  *         description: Agent error
  */
 router.post('/chat', async (req: Request, res: Response) => {
-  const { message, model, history: _history = [] } = req.body;
+  const { message, model, mode = 'strict', history: _history = [] } = req.body;
 
   if (!message || !model) {
     res.status(400).json({ error: 'message and model are required' });
@@ -74,8 +82,7 @@ router.post('/chat', async (req: Request, res: Response) => {
   }
 
   try {
-    // TODO: import runAgent from '../agent/agent.controller' and call it here
-    const result = await runAgent({ message, model, history: _history });
+    const result = await runAgent({ message, model, mode, history: _history });
     res.json(result);
 
     // res.status(501).json({ error: 'Agent not implemented yet' });
