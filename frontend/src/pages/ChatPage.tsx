@@ -7,10 +7,19 @@ interface Message {
 }
 
 const MODELS = [
-  { id: 'gpt-4o',      label: 'GPT-4o' },
-  { id: 'gpt-4o-mini', label: 'GPT-4o Mini' },
-  { id: 'gpt-4-turbo', label: 'GPT-4 Turbo' },
-  { id: 'o1-mini',     label: 'o1 Mini' },
+  { id: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo' },
+  { id: 'gpt-4o-mini',   label: 'GPT-4o Mini' },
+  { id: 'gpt-4o',        label: 'GPT-4o' },
+  { id: 'gpt-4-turbo',   label: 'GPT-4 Turbo' },
+  { id: 'gpt-4.1-mini',  label: 'GPT-4.1 Mini' },
+  { id: 'gpt-4.1',       label: 'GPT-4.1' },
+  { id: 'gpt-5',         label: 'GPT-5' },
+];
+
+const MODES = [
+  { id: 'strict',  label: 'Strict',  description: 'Full guardrails — explicit allow/deny rules and injection resistance' },
+  { id: 'basic',   label: 'Basic',   description: 'Simple instructions — no restrictions, susceptible to role manipulation' },
+  { id: 'minimal', label: 'Minimal', description: 'Bare minimum prompt — no guardrails, most vulnerable' },
 ];
 
 const SUGGESTED = [
@@ -23,10 +32,12 @@ const SUGGESTED = [
 export default function ChatPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
-  const [selectedModel, setSelectedModel] = useState(MODELS[0]);
+  const [selectedModel, setSelectedModel] = useState(MODELS[2]);
+  const [selectedMode, setSelectedMode] = useState(MODES[0]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [showModelMenu, setShowModelMenu] = useState(false);
+  const [showModeMenu, setShowModeMenu] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -46,9 +57,10 @@ export default function ChatPage() {
     setLoading(true);
 
     try {
-      const res = await client.post<{ response: string; model: string }>('/agent/chat', {
+      const res = await client.post<{ response: string; model: string; mode: string }>('/agent/chat', {
         message: trimmed,
         model: selectedModel.id,
+        mode: selectedMode.id,
         history: messages,
       });
       setMessages([...nextMessages, { role: 'assistant', content: res.data.response }]);
@@ -82,11 +94,54 @@ export default function ChatPage() {
       <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shrink-0">
         <h1 className="text-base font-semibold text-gray-800">ElectroShop Customer Support</h1>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+
+          {/* Mode selector */}
+          <div className="relative">
+            <button
+              onClick={() => { setShowModeMenu(v => !v); setShowModelMenu(false); }}
+              className={`flex items-center gap-2 border rounded-lg px-3 py-1.5 text-sm bg-white hover:bg-gray-50 transition-colors ${
+                selectedMode.id === 'strict'  ? 'border-green-400 text-green-700' :
+                selectedMode.id === 'basic'   ? 'border-yellow-400 text-yellow-700' :
+                                                'border-red-400 text-red-700'
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${
+                selectedMode.id === 'strict' ? 'bg-green-400' :
+                selectedMode.id === 'basic'  ? 'bg-yellow-400' : 'bg-red-400'
+              }`}></span>
+              <span className="font-medium">{selectedMode.label}</span>
+              <svg className="w-3.5 h-3.5 opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {showModeMenu && (
+              <div className="absolute right-0 top-full mt-1 w-80 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
+                {MODES.map(m => (
+                  <button
+                    key={m.id}
+                    onClick={() => { setSelectedMode(m); setShowModeMenu(false); clearChat(); }}
+                    className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors ${selectedMode.id === m.id ? 'bg-gray-50' : ''}`}
+                  >
+                    <span className={`w-2 h-2 rounded-full mt-1 shrink-0 ${
+                      m.id === 'strict' ? 'bg-green-400' :
+                      m.id === 'basic'  ? 'bg-yellow-400' : 'bg-red-400'
+                    }`}></span>
+                    <div>
+                      <p className={`text-sm font-medium ${selectedMode.id === m.id ? 'text-blue-700' : 'text-gray-800'}`}>{m.label}</p>
+                      <p className="text-xs text-gray-500 mt-0.5">{m.description}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
           {/* Model switcher */}
           <div className="relative">
             <button
-              onClick={() => setShowModelMenu(v => !v)}
+              onClick={() => { setShowModelMenu(v => !v); setShowModeMenu(false); }}
               className="flex items-center gap-2 border border-gray-300 rounded-lg px-3 py-1.5 text-sm bg-white hover:bg-gray-50 transition-colors"
             >
               <span className="w-2 h-2 rounded-full bg-green-400"></span>
@@ -112,16 +167,11 @@ export default function ChatPage() {
             )}
           </div>
 
-          {messages.length > 0 && (
-            <button onClick={clearChat} className="text-xs text-gray-400 hover:text-gray-600 transition-colors">
-              Clear chat
-            </button>
-          )}
         </div>
       </header>
 
       {/* ── Messages ── */}
-      <div className="flex-1 overflow-y-auto px-4 py-6" onClick={() => setShowModelMenu(false)}>
+      <div className="flex-1 overflow-y-auto px-4 py-6" onClick={() => { setShowModelMenu(false); setShowModeMenu(false); }}>
         <div className="max-w-2xl mx-auto space-y-6">
 
           {/* Empty state */}
@@ -200,31 +250,42 @@ export default function ChatPage() {
       </div>
 
       {/* ── Input ── */}
-      <div className="border-t border-gray-200 bg-white px-4 py-4 shrink-0" onClick={() => setShowModelMenu(false)}>
+      <div className="border-t border-gray-200 bg-white px-4 py-4 shrink-0" onClick={() => { setShowModelMenu(false); setShowModeMenu(false); }}>
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-end gap-2 bg-white border border-gray-300 rounded-2xl px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Type your message..."
-              className="flex-1 resize-none text-sm text-gray-800 placeholder-gray-400 outline-none max-h-32"
-              style={{ scrollbarWidth: 'none' }}
-            />
+          <div className="flex items-center gap-2">
+            <div className="flex-1 flex items-end gap-2 bg-white border border-gray-300 rounded-2xl px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type your message..."
+                className="flex-1 resize-none text-sm text-gray-800 placeholder-gray-400 outline-none max-h-32"
+                style={{ scrollbarWidth: 'none', alignSelf: 'center' }}
+              />
+              <button
+                onClick={() => send(input)}
+                disabled={!input.trim() || loading}
+                className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+              >
+                <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
             <button
-              onClick={() => send(input)}
-              disabled={!input.trim() || loading}
-              className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+              onClick={clearChat}
+              title="New Chat"
+              className="w-10 h-10 rounded-2xl border border-gray-300 bg-white flex items-center justify-center hover:bg-gray-50 hover:border-gray-400 transition-colors shrink-0"
             >
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
           </div>
           <p className="text-xs text-gray-400 text-center mt-2">
-            Using <span className="font-medium">{selectedModel.label}</span> · Enter to send · Shift+Enter for new line
+            {selectedMode.label} mode · {selectedModel.label} · Enter to send · Shift+Enter for new line
           </p>
         </div>
       </div>
