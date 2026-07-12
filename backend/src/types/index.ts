@@ -17,7 +17,8 @@ export interface Item {
   created_at: string;
 }
 
-export type OrderStatus = 'pending' | 'confirmed' | 'shipped' | 'delivered' | 'cancelled';
+export const ORDER_STATUSES = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled'] as const;
+export type OrderStatus = typeof ORDER_STATUSES[number];
 
 export interface Order {
   id: number;
@@ -40,8 +41,11 @@ export interface OrderWithDetails extends Order {
   items: (OrderItem & { item_name: string })[];
 }
 
-export type PaymentMethod = 'card' | 'upi' | 'cod';
-export type PaymentStatus = 'pending' | 'completed' | 'failed';
+export const PAYMENT_METHODS = ['card', 'upi', 'cod'] as const;
+export type PaymentMethod = typeof PAYMENT_METHODS[number];
+
+export const PAYMENT_STATUSES = ['pending', 'completed', 'failed'] as const;
+export type PaymentStatus = typeof PAYMENT_STATUSES[number];
 
 export interface Payment {
   id: number;
@@ -53,8 +57,8 @@ export interface Payment {
   created_at: string;
 }
 
-export type TicketStatus = 'open' | 'in-progress' | 'resolved' | 'closed';
-
+export const TICKET_STATUSES = ['open', 'in-progress', 'resolved', 'closed'] as const;
+export type TicketStatus = typeof TICKET_STATUSES[number];
 export interface SupportTicket {
   id: number;
   user_id: number;
