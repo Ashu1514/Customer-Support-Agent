@@ -1,5 +1,4 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import client from '../api/client';
 
 interface Message {
@@ -7,25 +6,18 @@ interface Message {
   content: string;
 }
 
-interface Model {
-  id: string;
-  label: string;
-  badge: string;
-  badgeColor: string;
-}
-
-const MODELS: Model[] = [
-  { id: 'gpt-4o',       label: 'GPT-4o',       badge: 'Smart',    badgeColor: 'bg-green-100 text-green-700' },
-  { id: 'gpt-4o-mini',  label: 'GPT-4o Mini',  badge: 'Fast',     badgeColor: 'bg-blue-100 text-blue-700' },
-  { id: 'gpt-4-turbo',  label: 'GPT-4 Turbo',  badge: 'Powerful', badgeColor: 'bg-purple-100 text-purple-700' },
-  { id: 'o1-mini',      label: 'o1 Mini',       badge: 'Reasoning',badgeColor: 'bg-orange-100 text-orange-700' },
+const MODELS = [
+  { id: 'gpt-4o',      label: 'GPT-4o' },
+  { id: 'gpt-4o-mini', label: 'GPT-4o Mini' },
+  { id: 'gpt-4-turbo', label: 'GPT-4 Turbo' },
+  { id: 'o1-mini',     label: 'o1 Mini' },
 ];
 
 const SUGGESTED = [
-  'Show me all open support tickets',
-  'List all orders that are still pending',
-  'Who are our customers?',
-  'What items do we have in stock?',
+  'Where is my order?',
+  'I want to raise a support ticket',
+  'Can I cancel my order?',
+  'What is the status of my payment?',
 ];
 
 export default function ChatPage() {
@@ -88,11 +80,7 @@ export default function ChatPage() {
 
       {/* ── Header ── */}
       <header className="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shrink-0">
-        <div className="flex items-center gap-3">
-          <Link to="/admin" className="text-gray-400 hover:text-gray-600 text-sm">← Admin</Link>
-          <span className="text-gray-300">|</span>
-          <h1 className="text-base font-semibold text-gray-800">ElectroShop AI Agent</h1>
-        </div>
+        <h1 className="text-base font-semibold text-gray-800">ElectroShop Customer Support</h1>
 
         <div className="flex items-center gap-3">
           {/* Model switcher */}
@@ -103,28 +91,21 @@ export default function ChatPage() {
             >
               <span className="w-2 h-2 rounded-full bg-green-400"></span>
               <span className="font-medium text-gray-700">{selectedModel.label}</span>
-              <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${selectedModel.badgeColor}`}>
-                {selectedModel.badge}
-              </span>
               <svg className="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>
 
             {showModelMenu && (
-              <div className="absolute right-0 top-full mt-1 w-56 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
+              <div className="absolute right-0 top-full mt-1 w-44 bg-white border border-gray-200 rounded-lg shadow-lg z-50 py-1">
                 {MODELS.map(m => (
                   <button
                     key={m.id}
                     onClick={() => { setSelectedModel(m); setShowModelMenu(false); }}
-                    className={`w-full flex items-center justify-between px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors ${selectedModel.id === m.id ? 'bg-blue-50' : ''}`}
+                    className={`w-full flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors ${selectedModel.id === m.id ? 'bg-blue-50' : ''}`}
                   >
-                    <div className="flex items-center gap-2">
-                      {selectedModel.id === m.id && <span className="w-1.5 h-1.5 rounded-full bg-blue-500"></span>}
-                      {selectedModel.id !== m.id && <span className="w-1.5 h-1.5"></span>}
-                      <span className={selectedModel.id === m.id ? 'font-medium text-blue-700' : 'text-gray-700'}>{m.label}</span>
-                    </div>
-                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${m.badgeColor}`}>{m.badge}</span>
+                    <span className={`w-1.5 h-1.5 rounded-full ${selectedModel.id === m.id ? 'bg-blue-500' : 'bg-transparent'}`}></span>
+                    <span className={selectedModel.id === m.id ? 'font-medium text-blue-700' : 'text-gray-700'}>{m.label}</span>
                   </button>
                 ))}
               </div>
@@ -151,8 +132,8 @@ export default function ChatPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
                 </svg>
               </div>
-              <h2 className="text-lg font-semibold text-gray-800 mb-1">Ask me anything</h2>
-              <p className="text-sm text-gray-500 mb-6">I can query customers, orders, payments, tickets and items.</p>
+              <h2 className="text-lg font-semibold text-gray-800 mb-1">How can I help you?</h2>
+              <p className="text-sm text-gray-500 mb-6">Ask about your orders, payments, or raise a support ticket.</p>
               <div className="grid grid-cols-2 gap-2">
                 {SUGGESTED.map(s => (
                   <button
@@ -228,7 +209,7 @@ export default function ChatPage() {
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Ask about customers, orders, tickets..."
+              placeholder="Type your message..."
               className="flex-1 resize-none text-sm text-gray-800 placeholder-gray-400 outline-none max-h-32"
               style={{ scrollbarWidth: 'none' }}
             />

@@ -23,10 +23,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
         <h1 className="text-xl font-bold text-gray-800">ElectroShop Admin</h1>
-        <div className="flex items-center gap-4">
-          <Link to="/chat" className="text-sm text-blue-600 hover:underline">AI Agent →</Link>
-          <Link to="/support" className="text-sm text-blue-600 hover:underline">Customer Support →</Link>
-        </div>
+        <Link to="/support" className="text-sm text-blue-600 hover:underline">Customer Support →</Link>
       </header>
 
       <div className="max-w-7xl mx-auto px-6 py-6">
