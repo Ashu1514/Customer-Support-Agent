@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { runAgent } from '../agent/agent.controller';
 
 /**
  * @swagger
@@ -74,11 +75,12 @@ router.post('/chat', async (req: Request, res: Response) => {
 
   try {
     // TODO: import runAgent from '../agent/agent.controller' and call it here
-    // const result = await runAgent({ message, model, history });
-    // res.json(result);
+    const result = await runAgent({ message, model, history: _history });
+    res.json(result);
 
-    res.status(501).json({ error: 'Agent not implemented yet' });
+    // res.status(501).json({ error: 'Agent not implemented yet' });
   } catch (err: any) {
+    console.log(err)
     res.status(500).json({ error: err.message });
   }
 });
