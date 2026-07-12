@@ -167,11 +167,6 @@ export default function ChatPage() {
             )}
           </div>
 
-          {messages.length > 0 && (
-            <button onClick={clearChat} className="text-xs text-gray-400 hover:text-gray-600 transition-colors ml-1">
-              Clear chat
-            </button>
-          )}
         </div>
       </header>
 
@@ -257,24 +252,35 @@ export default function ChatPage() {
       {/* ── Input ── */}
       <div className="border-t border-gray-200 bg-white px-4 py-4 shrink-0" onClick={() => { setShowModelMenu(false); setShowModeMenu(false); }}>
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-end gap-2 bg-white border border-gray-300 rounded-2xl px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
-            <textarea
-              ref={inputRef}
-              rows={1}
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Type your message..."
-              className="flex-1 resize-none text-sm text-gray-800 placeholder-gray-400 outline-none max-h-32"
-              style={{ scrollbarWidth: 'none' }}
-            />
+          <div className="flex items-center gap-2">
+            <div className="flex-1 flex items-end gap-2 bg-white border border-gray-300 rounded-2xl px-4 py-3 focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-100 transition-all">
+              <textarea
+                ref={inputRef}
+                rows={1}
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Type your message..."
+                className="flex-1 resize-none text-sm text-gray-800 placeholder-gray-400 outline-none max-h-32"
+                style={{ scrollbarWidth: 'none', alignSelf: 'center' }}
+              />
+              <button
+                onClick={() => send(input)}
+                disabled={!input.trim() || loading}
+                className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+              >
+                <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </button>
+            </div>
             <button
-              onClick={() => send(input)}
-              disabled={!input.trim() || loading}
-              className="w-8 h-8 rounded-xl bg-blue-600 flex items-center justify-center hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shrink-0"
+              onClick={clearChat}
+              title="New Chat"
+              className="w-10 h-10 rounded-2xl border border-gray-300 bg-white flex items-center justify-center hover:bg-gray-50 hover:border-gray-400 transition-colors shrink-0"
             >
-              <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              <svg className="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
             </button>
           </div>
