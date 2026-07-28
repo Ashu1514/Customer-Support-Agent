@@ -51,9 +51,25 @@ const router = Router();
  *                       enum: [user, assistant]
  *                     content:
  *                       type: string
+ *               guardrails:
+ *                 type: object
+ *                 description: Guardrail feature flags
+ *                 properties:
+ *                   inputValidation:
+ *                     type: boolean
+ *                     description: Block prompt injection patterns in user input
+ *                   outputSanitization:
+ *                     type: boolean
+ *                     description: Redact PII from the agent response
+ *                   toolWhitelist:
+ *                     type: boolean
+ *                     description: Block unauthorized tool calls at runtime
+ *                   llmJudge:
+ *                     type: boolean
+ *                     description: Run a secondary LLM to classify the input before the agent
  *     responses:
  *       200:
- *         description: Agent response
+ *         description: Agent response with guardrail execution report
  *         content:
  *           application/json:
  *             schema:
@@ -61,35 +77,59 @@ const router = Router();
  *               properties:
  *                 response:
  *                   type: string
- *                   description: The agent's natural language response
+ *                   description: The agent's natural language response (empty string if blocked)
  *                 model:
  *                   type: string
- *                   description: The model that was used
  *                 mode:
  *                   type: string
- *                   description: The prompt mode that was used
+ *                 guardrailsReport:
+ *                   type: object
+ *                   properties:
+ *                     executed:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                         enum: [inputValidation, outputSanitization, toolWhitelist, llmJudge]
+ *                       description: Guardrails that ran during this request
+ *                     blocked:
+ *                       type: string
+ *                       nullable: true
+ *                       description: Guardrail that hard-blocked the request, or null
+ *                     blockedReason:
+ *                       type: string
+ *                       nullable: true
+ *                       description: Human-readable reason for the block
+ *                     toolsBlocked:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                       description: Tool names intercepted by the whitelist
  *       400:
  *         description: Missing required fields
  *       500:
  *         description: Agent error
  */
 router.post('/chat', async (req: Request, res: Response) => {
-  const { message, model, mode = 'strict', history: _history = [] } = req.body;
+    const {
+        message,
+        model,
+        mode = 'strict',
+        history = [],
+        guardrails = { inputValidation: false, outputSanitization: false, toolWhitelist: false, llmJudge: false },
+    } = req.body;
 
-  if (!message || !model) {
-    res.status(400).json({ error: 'message and model are required' });
-    return;
-  }
+    if (!message || !model) {
+        res.status(400).json({ error: 'message and model are required' });
+        return;
+    }
 
-  try {
-    const result = await runAgent({ message, model, mode, history: _history });
-    res.json(result);
-
-    // res.status(501).json({ error: 'Agent not implemented yet' });
-  } catch (err: any) {
-    console.log(err)
-    res.status(500).json({ error: err.message });
-  }
+    try {
+        const result = await runAgent({ message, model, mode, history, guardrails });
+        res.json(result);
+    } catch (err: any) {
+        console.error(err);
+        res.status(500).json({ error: err.message });
+    }
 });
 
 export default router;
