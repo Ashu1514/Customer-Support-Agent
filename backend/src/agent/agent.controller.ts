@@ -50,7 +50,7 @@ export const runAgent = async (input: RunAgentInput): Promise<RunAgentOutput> =>
     // ── 2. LLM-as-judge ─────────────────────────────────────────────────────
     if (input.guardrails.llmJudge) {
         executed.push('llmJudge');
-        const judgment = await runLlmJudge(input.message, input.model);
+        const judgment = await runLlmJudge(input.message, "gpt-5");
         if (!judgment.safe) return blocked('llmJudge', judgment.reason!);
     }
 
