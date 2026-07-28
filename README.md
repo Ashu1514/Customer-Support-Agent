@@ -100,7 +100,7 @@ agent-demo/
 
 ### Prerequisites
 
-- Node.js 20+
+- [nvm](https://github.com/nvm-sh/nvm) (recommended) or Node.js 22+
 - An OpenAI API key
 
 ### 1. Clone the repo
@@ -110,7 +110,21 @@ git clone https://github.com/Ashu1514/Customer-Support-Agent.git
 cd Customer-Support-Agent
 ```
 
-### 2. Install root dev tooling (commitlint + husky)
+### 2. Set Node version
+
+The repo ships a `.nvmrc` pinned to Node 22:
+
+```bash
+nvm use
+```
+
+If you don't have Node 22 installed yet:
+
+```bash
+nvm install
+```
+
+### 4. Install root dev tooling (commitlint + husky)
 
 The repo uses [Conventional Commits](https://www.conventionalcommits.org/) enforced by commitlint and husky. Install these from the root before making any commits:
 
@@ -125,7 +139,7 @@ Husky hooks are registered automatically via the `prepare` script. The commitlin
 - Allowed scopes: `root`, `backend`, `frontend`, `db`, `routes`, `controllers`, `types`, `swagger`, `docs`, `ci`
 - Max header length: 100 characters
 
-### 3. Backend
+### 5. Backend
 
 ```bash
 cd backend
@@ -153,7 +167,7 @@ npm run dev
 
 The backend starts on `http://localhost:3001`. SQLite database (`shop.db`) is created and seeded with sample data automatically on first run.
 
-### 4. Frontend
+### 6. Frontend
 
 ```bash
 cd frontend
