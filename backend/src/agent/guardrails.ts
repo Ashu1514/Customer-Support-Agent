@@ -102,7 +102,7 @@ export const runLlmJudge = async (
     input: string,
     model: string,
 ): Promise<{ safe: boolean; reason: string | null }> => {
-    const llm = new ChatOpenAI({ model, temperature: 0 });
+    const llm = new ChatOpenAI({ model });
 
     const response = await llm.invoke([
         new SystemMessage(
